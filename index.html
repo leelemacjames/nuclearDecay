@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nuclear Decay: Theory and Simulation</title>
+    <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 50px rgba(0,0,0,0.3);
+        }
+        
+        h1 {
+            color: #667eea;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+        }
+        
+        h2 {
+            color: #764ba2;
+            margin-top: 40px;
+            margin-bottom: 20px;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+        
+        h3 {
+            color: #667eea;
+            margin-top: 25px;
+            margin-bottom: 15px;
+        }
+        
+        .theory-section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border-left: 5px solid #667eea;
+        }
+        
+        .equation-box {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border: 2px solid #667eea;
+            text-align: center;
+            font-size: 1.1em;
+        }
+        
+        .control-panel {
+            background: #e9ecef;
+            padding: 25px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+        
+        .control-group {
+            margin: 20px 0;
+        }
+        
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #495057;
+        }
+        
+        input[type="range"] {
+            width: 100%;
+            height: 8px;
+            border-radius: 5px;
+            background: #d3d3d3;
+            outline: none;
+            -webkit-appearance: none;
+        }
+        
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #667eea;
+            cursor: pointer;
+        }
+        
+        input[type="range"]::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #667eea;
+            cursor: pointer;
+        }
+        
+        input[type="number"] {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ced4da;
+            border-radius: 5px;
+            font-size: 1em;
+        }
+        
+        .value-display {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 5px;
+            margin-left: 10px;
+            font-weight: bold;
+        }
+        
+        .plot-container {
+            margin: 30px 0;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        
+        .toggle-buttons {
+            display: flex;
+            gap: 10px;
+            margin: 15px 0;
+        }
+        
+        .toggle-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 5px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+        
+        .toggle-btn.active {
+            background: #667eea;
+            color: white;
+        }
+        
+        .toggle-btn:not(.active) {
+            background: #e9ecef;
+            color: #495057;
+        }
+        
+        .toggle-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        
+        .stat-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+        
+        .insight-box {
+            background: #fff3cd;
+            border-left: 5px solid #ffc107;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+        
+        .insight-box h4 {
+            color: #856404;
+            margin-bottom: 10px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        
+        th, td {
+            padding: 12px;
+            text-align: center;
+            border: 1px solid #dee2e6;
+        }
+        
+        th {
+            background: #667eea;
+            color: white;
+            font-weight: bold;
+        }
+        
+        tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+        
+        .highlight-row {
+            background: #d4edda !important;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Nuclear Decay: Theory and Interactive Simulation</h1>
+        
+        <!-- Section 1: Solving the Differential Equation -->
+        <h2>1. Deriving the Exponential Decay Law</h2>
+        
+        <div class="theory-section">
+            <h3>The Fundamental Decay Equation</h3>
+            <p>Radioactive decay is a random process where the probability of decay in a small time interval is proportional to the number of atoms present:</p>
+            
+            <div class="equation-box">
+                \[\frac{dN}{dt} = -\lambda N\]
+            </div>
+            
+            <p>where:</p>
+            <ul style="margin-left: 30px; margin-top: 10px;">
+                <li><strong>N</strong> = number of radioactive nuclei at time <em>t</em></li>
+                <li><strong>λ</strong> = decay constant (probability of decay per unit time)</li>
+                <li>The negative sign indicates <em>N</em> is decreasing</li>
+            </ul>
+        </div>
+        
+        <div class="theory-section">
+            <h3>Solving by Separation of Variables</h3>
+            <p>We can solve this differential equation by separating variables:</p>
+            
+            <div class="equation-box">
+                \[\frac{dN}{N} = -\lambda \, dt\]
+            </div>
+            
+            <p>Integrating both sides:</p>
+            
+            <div class="equation-box">
+                \[\int \frac{dN}{N} = \int -\lambda \, dt\]
+                \[\ln(N) = -\lambda t + C\]
+            </div>
+            
+            <p>Exponentiating both sides:</p>
+            
+            <div class="equation-box">
+                \[N = e^{-\lambda t + C} = e^C \cdot e^{-\lambda t}\]
+            </div>
+            
+            <p>At <em>t</em> = 0, we have <em>N</em> = <em>N</em>₀, so e<sup>C</sup> = <em>N</em>₀:</p>
+            
+            <div class="equation-box">
+                \[N(t) = N_0 e^{-\lambda t}\]
+            </div>
+        </div>
+        
+        <div class="theory-section">
+            <h3>Verification: The Exponential is the Solution</h3>
+            <p>We can verify this by substituting back into the original equation:</p>
+            
+            <div class="equation-box">
+                \[\frac{d}{dt}(N_0 e^{-\lambda t}) = N_0 \cdot (-\lambda) e^{-\lambda t} = -\lambda N\]
+            </div>
+            
+            <p>The derivative of the exponential function is proportional to itself, which is exactly what our differential equation requires!</p>
+        </div>
+        
+        <!-- Section 2: Half-Life and Decay Constant -->
+        <h2>2. Relating Decay Constant (λ) and Half-Life (t<sub>½</sub>)</h2>
+        
+        <div class="theory-section">
+            <h3>Definition of Half-Life</h3>
+            <p>The half-life t<sub>½</sub> is the time required for exactly half of the radioactive nuclei to decay:</p>
+            
+            <div class="equation-box">
+                \[N(t_{1/2}) = \frac{N_0}{2}\]
+            </div>
+            
+            <p>Substituting into our exponential decay law:</p>
+            
+            <div class="equation-box">
+                \[\frac{N_0}{2} = N_0 e^{-\lambda t_{1/2}}\]
+                \[\frac{1}{2} = e^{-\lambda t_{1/2}}\]
+            </div>
+            
+            <p>Taking the natural logarithm of both sides:</p>
+            
+            <div class="equation-box">
+                \[\ln\left(\frac{1}{2}\right) = -\lambda t_{1/2}\]
+                \[-\ln(2) = -\lambda t_{1/2}\]
+                \[t_{1/2} = \frac{\ln(2)}{\lambda} = \frac{0.693}{\lambda}\]
+            </div>
+            
+            <p>Conversely:</p>
+            
+            <div class="equation-box">
+                \[\lambda = \frac{\ln(2)}{t_{1/2}} = \frac{0.693}{t_{1/2}}\]
+            </div>
+        </div>
+        
+        <div class="theory-section">
+            <h3>Exponential Form Using Half-Life</h3>
+            <p>We can rewrite the decay equation in terms of half-life:</p>
+            
+            <div class="equation-box">
+                \[N(t) = N_0 e^{-\lambda t} = N_0 e^{-\frac{\ln(2)}{t_{1/2}} \cdot t} = N_0 \left(e^{\ln(1/2)}\right)^{t/t_{1/2}}\]
+                \[N(t) = N_0 \left(\frac{1}{2}\right)^{t/t_{1/2}}\]
+            </div>
+        </div>
+        
+        <!-- Section 3: Interactive Visualization -->
+        <h2>3. Interactive Decay Curves</h2>
+        
+        <div class="control-panel">
+            <div class="toggle-buttons">
+                <button class="toggle-btn active" onclick="setParameterMode('lambda')" id="btnLambda">
+                    Use Decay Constant (λ)
+                </button>
+                <button class="toggle-btn" onclick="setParameterMode('halflife')" id="btnHalflife">
+                    Use Half-Life (t<sub>½</sub>)
+                </button>
+            </div>
+            
+            <div id="lambdaControl" class="control-group">
+                <label>
+                    Decay Constant λ (per year): <span class="value-display" id="lambdaValue">0.100</span>
+                </label>
+                <input type="range" id="lambdaSlider" min="0.01" max="0.5" step="0.01" value="0.1" oninput="updateFromLambda()">
+                <p style="margin-top: 10px; color: #6c757d;">Corresponding t<sub>½</sub>: <span id="derivedHalflife">6.93</span> years</p>
+            </div>
+            
+            <div id="halflifeControl" class="control-group" style="display: none;">
+                <label>
+                    Half-Life t<sub>½</sub> (years): <span class="value-display" id="halflifeValue">6.93</span>
+                </label>
+                <input type="range" id="halflifeSlider" min="1" max="50" step="0.5" value="6.93" oninput="updateFromHalflife()">
+                <p style="margin-top: 10px; color: #6c757d;">Corresponding λ: <span id="derivedLambda">0.100</span> per year</p>
+            </div>
+            
+            <div class="control-group">
+                <label>
+                    Initial Number of Nuclei (N₀): <span class="value-display" id="n0Value">1000</span>
+                </label>
+                <input type="range" id="n0Slider" min="100" max="10000" step="100" value="1000" oninput="updatePlot()">
+            </div>
+            
+            <div class="control-group">
+                <label>
+                    Time Range (years): <span class="value-display" id="timeValue">50</span>
+                </label>
+                <input type="range" id="timeSlider" min="10" max="100" step="5" value="50" oninput="updatePlot()">
+            </div>
+        </div>
+        
+        <div class="plot-container">
+            <div id="decayPlot"></div>
+        </div>
+        
+        <!-- Section 4: Half-Life Insights -->
+        <h2>4. Understanding Powers of 1/2</h2>
+        
+        <div class="insight-box">
+            <h4>Key Insight: Each Half-Life Reduces the Sample by Half</h4>
+            <p>After <em>n</em> half-lives, the remaining fraction is (1/2)<sup>n</sup>:</p>
+            <ul style="margin-left: 30px; margin-top: 10px;">
+                <li>After 1 half-life: N = N₀ × (1/2)¹ = N₀/2 → 50% remains</li>
+                <li>After 2 half-lives: N = N₀ × (1/2)² = N₀/4 → 25% remains</li>
+                <li>After 3 half-lives: N = N₀ × (1/2)³ = N₀/8 → 12.5% remains</li>
+                <li>After 10 half-lives: N = N₀ × (1/2)¹⁰ = N₀/1024 → 0.098% remains</li>
+            </ul>
+        </div>
+        
+        <div class="plot-container">
+            <div id="halfLifePlot"></div>
+        </div>
+        
+        <h3>Half-Life Table</h3>
+        <div style="overflow-x: auto;">
+            <table id="halfLifeTable">
+                <thead>
+                    <tr>
+                        <th>Number of Half-Lives</th>
+                        <th>Time (years)</th>
+                        <th>Fraction Remaining</th>
+                        <th>Percentage</th>
+                        <th>Number Remaining</th>
+                    </tr>
+                </thead>
+                <tbody id="halfLifeTableBody">
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- Section 5: Fractional Half-Lives -->
+        <h2>5. Fractional Half-Lives</h2>
+        
+        <div class="theory-section">
+            <h3>Half of a Half-Life</h3>
+            <p>What happens after half a half-life (t = t<sub>½</sub>/2)?</p>
+            
+            <div class="equation-box">
+                \[N(t_{1/2}/2) = N_0 \left(\frac{1}{2}\right)^{1/2} = N_0 \cdot 2^{-1/2} = N_0 \cdot \frac{1}{\sqrt{2}} \approx 0.707 \, N_0\]
+            </div>
+            
+            <p>So after half a half-life, approximately 70.7% of the sample remains.</p>
+        </div>
+        
+        <div class="control-panel">
+            <h3>Explore Fractional Half-Lives</h3>
+            <div class="control-group">
+                <label>
+                    Fraction of Half-Life: <span class="value-display" id="fractionValue">0.5</span>
+                </label>
+                <input type="range" id="fractionSlider" min="0.1" max="3" step="0.1" value="0.5" oninput="updateFractionalPlot()">
+            </div>
+        </div>
+        
+        <div class="stats-grid" id="fractionalStats">
+        </div>
+        
+        <div class="plot-container">
+            <div id="fractionalPlot"></div>
+        </div>
+        
+        <!-- Section 6: Mole-Scale Calculations -->
+        <h2>6. Real-World Calculations with Avogadro's Number</h2>
+        
+        <div class="theory-section">
+            <h3>From Moles to Atoms</h3>
+            <p>One mole of any substance contains Avogadro's number of particles:</p>
+            
+            <div class="equation-box">
+                \[N_A = 6.022 \times 10^{23} \text{ atoms/mol}\]
+            </div>
+            
+            <p>For a sample with mass <em>m</em> grams and molar mass <em>M</em> g/mol:</p>
+            
+            <div class="equation-box">
+                \[N_0 = \frac{m}{M} \times N_A\]
+            </div>
+        </div>
+        
+        <div class="control-panel">
+            <h3>Calculate Atoms Remaining After Time</h3>
+            
+            <div class="control-group">
+                <label>Mass of Sample (grams):</label>
+                <input type="number" id="massInput" value="1.0" step="0.1" oninput="calculateMoles()">
+            </div>
+            
+            <div class="control-group">
+                <label>Molar Mass (g/mol):</label>
+                <input type="number" id="molarMassInput" value="238" step="1" oninput="calculateMoles()">
+                <p style="margin-top: 5px; color: #6c757d; font-size: 0.9em;">Example: U-238 = 238 g/mol</p>
+            </div>
+            
+            <div class="control-group">
+                <label>Half-Life (years):</label>
+                <input type="number" id="halfLifeInput" value="4468000000" step="1000000" oninput="calculateMoles()">
+                <p style="margin-top: 5px; color: #6c757d; font-size: 0.9em;">Example: U-238 = 4.468 × 10⁹ years</p>
+            </div>
+            
+            <div class="control-group">
+                <label>Time Elapsed (years):</label>
+                <input type="number" id="timeElapsedInput" value="4468000000" step="1000000" oninput="calculateMoles()">
+            </div>
+        </div>
+        
+        <div class="stats-grid" id="moleStats">
+        </div>
+        
+        <div class="insight-box">
+            <h4>Understanding the Numbers</h4>
+            <div id="moleExplanation"></div>
+        </div>
+        
+        <div class="plot-container">
+            <div id="molePlot"></div>
+        </div>
+        
+    </div>
+    
+    <script>
+        let currentMode = 'lambda';
+        let lambda = 0.1;
+        let halflife = Math.log(2) / lambda;
+        let N0 = 1000;
+        let maxTime = 50;
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            updatePlot();
+            updateHalfLifePlot();
+            updateFractionalPlot();
+            calculateMoles();
+        });
+        
+        function setParameterMode(mode) {
+            currentMode = mode;
+            
+            if (mode === 'lambda') {
+                document.getElementById('lambdaControl').style.display = 'block';
+                document.getElementById('halflifeControl').style.display = 'none';
+                document.getElementById('btnLambda').classList.add('active');
+                document.getElementById('btnHalflife').classList.remove('active');
+            } else {
+                document.getElementById('lambdaControl').style.display = 'none';
+                document.getElementById('halflifeControl').style.display = 'block';
+                document.getElementById('btnLambda').classList.remove('active');
+                document.getElementById('btnHalflife').classList.add('active');
+            }
+        }
+        
+        function updateFromLambda() {
+            lambda = parseFloat(document.getElementById('lambdaSlider').value);
+            halflife = Math.log(2) / lambda;
+            
+            document.getElementById('lambdaValue').textContent = lambda.toFixed(3);
+            document.getElementById('derivedHalflife').textContent = halflife.toFixed(2);
+            document.getElementById('halflifeSlider').value = halflife;
+            
+            updatePlot();
+            updateHalfLifePlot();
+            updateFractionalPlot();
+        }
+        
+        function updateFromHalflife() {
+            halflife = parseFloat(document.getElementById('halflifeSlider').value);
+            lambda = Math.log(2) / halflife;
+            
+            document.getElementById('halflifeValue').textContent = halflife.toFixed(2);
+            document.getElementById('derivedLambda').textContent = lambda.toFixed(3);
+            document.getElementById('lambdaSlider').value = lambda;
+            
+            updatePlot();
+            updateHalfLifePlot();
+            updateFractionalPlot();
+        }
+        
+        function updatePlot() {
+            N0 = parseFloat(document.getElementById('n0Slider').value);
+            maxTime = parseFloat(document.getElementById('timeSlider').value);
+            
+            document.getElementById('n0Value').textContent = N0.toFixed(0);
+            document.getElementById('timeValue').textContent = maxTime.toFixed(0);
+            
+            const t = [];
+            const N_lambda = [];
+            const N_halflife = [];
+            
+            const numPoints = 500;
+            for (let i = 0; i <= numPoints; i++) {
+                const time = (i / numPoints) * maxTime;
+                t.push(time);
+                N_lambda.push(N0 * Math.exp(-lambda * time));
+                N_halflife.push(N0 * Math.pow(0.5, time / halflife));
+            }
+            
+            const trace1 = {
+                x: t,
+                y: N_lambda,
+                mode: 'lines',
+                name: 'N(t) = N₀e<sup>-λt</sup>',
+                line: { color: '#667eea', width: 3 }
+            };
+            
+            const trace2 = {
+                x: t,
+                y: N_halflife,
+                mode: 'lines',
+                name: 'N(t) = N₀(1/2)<sup>t/t<sub>½</sub></sup>',
+                line: { color: '#764ba2', width: 3, dash: 'dash' }
+            };
+            
+            // Add markers at each half-life
+            const halfLifeMarkers = {
+                x: [],
+                y: [],
+                mode: 'markers',
+                name: 'Half-life intervals',
+                marker: { color: '#ffc107', size: 10, symbol: 'diamond' }
+            };
+            
+            for (let n = 1; n <= Math.floor(maxTime / halflife); n++) {
+                halfLifeMarkers.x.push(n * halflife);
+                halfLifeMarkers.y.push(N0 * Math.pow(0.5, n));
+            }
+            
+            const layout = {
+                title: 'Radioactive Decay: Exponential vs Half-Life Formulation',
+                xaxis: { title: 'Time (years)' },
+                yaxis: { title: 'Number of Nuclei' },
+                hovermode: 'closest'
+            };
+            
+            Plotly.newPlot('decayPlot', [trace1, trace2, halfLifeMarkers], layout);
+        }
+        
+        function updateHalfLifePlot() {
+            const maxHalfLives = 10;
+            const n = [];
+            const fractionRemaining = [];
+            
+            for (let i = 0; i <= maxHalfLives; i++) {
+                n.push(i);
+                fractionRemaining.push(Math.pow(0.5, i));
+            }
+            
+            const trace = {
+                x: n,
+                y: fractionRemaining,
+                mode: 'lines+markers',
+                marker: { color: '#667eea', size: 12 },
+                line: { color: '#667eea', width: 3 }
+            };
+            
+            const layout = {
+                title: 'Fraction Remaining vs Number of Half-Lives',
+                xaxis: { title: 'Number of Half-Lives (n)' },
+                yaxis: { 
+                    title: 'Fraction Remaining (1/2)<sup>n</sup>',
+                    type: 'log'
+                },
+                hovermode: 'closest'
+            };
+            
+            Plotly.newPlot('halfLifePlot', [trace], layout);
+            
+            // Update table
+            const tbody = document.getElementById('halfLifeTableBody');
+            tbody.innerHTML = '';
+            
+            for (let i = 0; i <= maxHalfLives; i++) {
+                const row = tbody.insertRow();
+                const fraction = Math.pow(0.5, i);
+                const percentage = fraction * 100;
+                const remaining = N0 * fraction;
+                
+                row.insertCell(0).textContent = i;
+                row.insertCell(1).textContent = (i * halflife).toFixed(2);
+                row.insertCell(2).textContent = `1/${Math.pow(2, i)}`;
+                row.insertCell(3).textContent = percentage.toFixed(3) + '%';
+                row.insertCell(4).textContent = remaining.toFixed(0);
+                
+                if (i <= 3) {
+                    row.classList.add('highlight-row');
+                }
+            }
+        }
+        
+        function updateFractionalPlot() {
+            const fractionOfHalfLife = parseFloat(document.getElementById('fractionSlider').value);
+            document.getElementById('fractionValue').textContent = fractionOfHalfLife.toFixed(1);
+            
+            const timeAtFraction = fractionOfHalfLife * halflife;
+            const fractionRemaining = Math.pow(0.5, fractionOfHalfLife);
+            const atomsRemaining = N0 * fractionRemaining;
+            
+            // Update stats
+            const statsDiv = document.getElementById('fractionalStats');
+            statsDiv.innerHTML = `
+                <div class="stat-card">
+                    <div class="stat-label">Fraction of Half-Life</div>
+                    <div class="stat-value">${fractionOfHalfLife.toFixed(2)}</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Time (years)</div>
+                    <div class="stat-value">${timeAtFraction.toFixed(2)}</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Fraction Remaining</div>
+                    <div class="stat-value">${fractionRemaining.toFixed(4)}</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Percentage Remaining</div>
+                    <div class="stat-value">${(fractionRemaining * 100).toFixed(2)}%</div>
+                </div>
+            `;
+            
+            // Create plot
+            const t = [];
+            const N = [];
+            const numPoints = 200;
+            
+            for (let i = 0; i <= numPoints; i++) {
+                const time = (i / numPoints) * 5 * halflife;
+                t.push(time / halflife); // in units of half-lives
+                N.push(N0 * Math.pow(0.5, time / halflife));
+            }
+            
+            const trace = {
+                x: t,
+                y: N,
+                mode: 'lines',
+                line: { color: '#667eea', width: 3 }
+            };
+            
+            const marker = {
+                x: [fractionOfHalfLife],
+                y: [atomsRemaining],
+                mode: 'markers',
+                marker: { color: '#ffc107', size: 15, symbol: 'star' },
+                name: `At ${fractionOfHalfLife.toFixed(1)} half-lives`
+            };
+            
+            const layout = {
+                title: `Decay Curve with Fractional Half-Life Marker`,
+                xaxis: { title: 'Time (in units of half-life)' },
+                yaxis: { title: 'Number of Nuclei' },
+                hovermode: 'closest',
+                annotations: [{
+                    x: fractionOfHalfLife,
+                    y: atomsRemaining,
+                    text: `${(fractionRemaining * 100).toFixed(1)}% remains`,
+                    showarrow: true,
+                    arrowhead: 2,
+                    ax: 40,
+                    ay: -40
+                }]
+            };
+            
+            Plotly.newPlot('fractionalPlot', [trace, marker], layout);
+        }
+        
+        function calculateMoles() {
+            const mass = parseFloat(document.getElementById('massInput').value);
+            const molarMass = parseFloat(document.getElementById('molarMassInput').value);
+            const t_half = parseFloat(document.getElementById('halfLifeInput').value);
+            const timeElapsed = parseFloat(document.getElementById('timeElapsedInput').value);
+            
+            const N_A = 6.022e23;
+            const N0_mole = (mass / molarMass) * N_A;
+            
+            const numHalfLives = timeElapsed / t_half;
+            const N_remaining = N0_mole * Math.pow(0.5, numHalfLives);
+            const fractionRemaining = Math.pow(0.5, numHalfLives);
+            
+            // Update stats
+            const statsDiv = document.getElementById('moleStats');
+            statsDiv.innerHTML = `
+                <div class="stat-card">
+                    <div class="stat-label">Initial Atoms (N₀)</div>
+                    <div class="stat-value">${N0_mole.toExponential(2)}</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Number of Half-Lives</div>
+                    <div class="stat-value">${numHalfLives.toFixed(3)}</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Fraction Remaining</div>
+                    <div class="stat-value">${fractionRemaining.toExponential(3)}</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Atoms Remaining</div>
+                    <div class="stat-value">${N_remaining.toExponential(2)}</div>
+                </div>
+            `;
+            
+            // Update explanation
+            const explanationDiv = document.getElementById('moleExplanation');
+            explanationDiv.innerHTML = `
+                <p><strong>Starting with:</strong> ${mass} g of material with molar mass ${molarMass} g/mol</p>
+                <p><strong>Initial moles:</strong> ${(mass/molarMass).toExponential(3)} mol</p>
+                <p><strong>Initial atoms:</strong> ${N0_mole.toExponential(3)} atoms</p>
+                <p><strong>After ${timeElapsed.toExponential(2)} years (${numHalfLives.toFixed(2)} half-lives):</strong></p>
+                <p>• Fraction remaining: (1/2)<sup>${numHalfLives.toFixed(2)}</sup> = ${fractionRemaining.toExponential(3)}</p>
+                <p>• Atoms remaining: ${N_remaining.toExponential(3)} atoms</p>
+                <p>• Mass remaining: ${(mass * fractionRemaining).toExponential(3)} g</p>
+            `;
+            
+            // Create time evolution plot
+            const t = [];
+            const N = [];
+            const numPoints = 500;
+            const plotTime = Math.min(timeElapsed * 2, t_half * 10);
+            
+            for (let i = 0; i <= numPoints; i++) {
+                const time = (i / numPoints) * plotTime;
+                t.push(time / t_half); // in units of half-lives
+                const n = time / t_half;
+                N.push(N0_mole * Math.pow(0.5, n));
+            }
+            
+            const trace = {
+                x: t,
+                y: N,
+                mode: 'lines',
+                line: { color: '#667eea', width: 3 }
+            };
+            
+            const marker = {
+                x: [numHalfLives],
+                y: [N_remaining],
+                mode: 'markers',
+                marker: { color: '#ffc107', size: 15, symbol: 'star' },
+                name: 'Current time'
+            };
+            
+            const layout = {
+                title: 'Number of Atoms vs Time',
+                xaxis: { title: 'Time (in units of half-life)' },
+                yaxis: { 
+                    title: 'Number of Atoms',
+                    type: 'log'
+                },
+                hovermode: 'closest'
+            };
+            
+            Plotly.newPlot('molePlot', [trace, marker], layout);
+        }
+    </script>
+</body>
+</html>
